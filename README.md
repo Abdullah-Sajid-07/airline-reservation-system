@@ -1,5 +1,9 @@
 # Airline Reservation System
 
+[![Live Demo](https://img.shields.io/badge/Live-Demo-blue?style=for-the-badge)](https://agent-6b145dd5df986--airline-reservation-project.netlify.app/)
+
+**View the live website:** https://agent-6b145dd5df986--airline-reservation-project.netlify.app/
+
 A web-based Airline Reservation System developed as a BS Information Technology Database Management System project at the University of Sargodha.
 
 The application uses Python Flask for the backend and MySQL for database management.

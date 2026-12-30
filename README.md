@@ -2,6 +2,8 @@
 
 A BS Information Technology database project built with Python Flask and MySQL at the University of Sargodha. It runs locally.
 
+Live demo: https://airline-reservation-system-production-dedaed15.up.railway.app
+
 ## Technologies Used
 
 - Python, Flask

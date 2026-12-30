@@ -1,4 +1,3 @@
-
 import os
 from dotenv import load_dotenv
 from flask import Flask, render_template, request, redirect, url_for, flash
@@ -8,13 +7,14 @@ from mysql.connector import Error
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("FLASK_SECRET_KEY")
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-local-change-me")
 
 DB_CONFIG = {
-    "host": "localhost",
-    "user": "root",
-    "password": os.environ.get("MYSQL_PASSWORD"),
-    "database": "airline_reservation",
+    "host": os.environ.get("MYSQLHOST") or os.environ.get("DB_HOST", "localhost"),
+    "port": int(os.environ.get("MYSQLPORT") or os.environ.get("DB_PORT", 3306)),
+    "user": os.environ.get("MYSQLUSER") or os.environ.get("DB_USER", "root"),
+    "password": os.environ.get("MYSQLPASSWORD") or os.environ.get("MYSQL_PASSWORD", ""),
+    "database": os.environ.get("MYSQLDATABASE") or os.environ.get("DB_NAME", "airline_reservation"),
 }
 
 
@@ -82,7 +82,10 @@ def index():
             total_revenue=total_revenue,
         )
     except Error as err:
-        return f"<h3>Database Connection Error:</h3><pre>{err}</pre>", 500
+        app.logger.error("Database connection error: %s", err)
+        if app.debug:
+            return f"<h3>Database Connection Error:</h3><pre>{err}</pre>", 500
+        return "<h3>Database temporarily unavailable. Please try again shortly.</h3>", 500
     finally:
         if cursor:
             cursor.close()
@@ -116,6 +119,8 @@ def add_passenger():
         conn.commit()
         flash("Passenger added successfully!", "success")
     except Error as err:
+        if conn:
+            conn.rollback()
         flash(f"Could not add passenger: {err.msg}", "danger")
     finally:
         if cursor:
@@ -200,6 +205,8 @@ def cancel_booking(reservation_id):
         conn.commit()
         flash(f"Reservation #{reservation_id} cancelled and marked Refunded.", "warning")
     except Error as err:
+        if conn:
+            conn.rollback()
         flash(f"Cancel failed: {err.msg}", "danger")
     finally:
         if cursor:
@@ -210,4 +217,6 @@ def cancel_booking(reservation_id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    debug = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+    app.run(host="0.0.0.0", port=port, debug=debug)
